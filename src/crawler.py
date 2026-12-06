@@ -2,11 +2,10 @@ import re
 import time
 from urllib.parse import urljoin, urlparse
 
-from collections import defaultdict
-
 import requests
 from bs4 import BeautifulSoup
 
+from indexer import indexer
 
 
 # Fetch data from one url at a time using requests and lxml
@@ -36,7 +35,6 @@ def get_links(soup, url):
             continue
         
         clean_link = full_link.split('#')[0].rstrip('/')
-        print(clean_link)
         
         if parsed.netloc == base_domain:
             internal_links.add(clean_link)
@@ -45,15 +43,16 @@ def get_links(soup, url):
             
     return internal_links, external_links
 
-
+# To clean the text 
 def cleaner(text):
-    cleaned_text = re.sub(r'[^\w\s]', '', text)
+    cleaned_text = re.sub(r'[^\w\s]', '', text).lower()
     return cleaned_text
 
+# Uses other functions and gets the text conten and other url's from the site
 def crawler(start_url, max_limit=5):
     queue = [start_url]
     visited_sites = set()   
-    page_data =  defaultdict(dict)
+    page_data =  {}
 
     while queue and len(visited_sites) < max_limit:
         current_link = queue.pop(0)
@@ -65,6 +64,8 @@ def crawler(start_url, max_limit=5):
         print(f"Crawling: {current_link}...")
         
         soup = fetch(current_link)
+        if not soup:
+            continue
         
         for junk in soup(['style', 'script']):
             junk.decompose()
@@ -73,8 +74,12 @@ def crawler(start_url, max_limit=5):
         
         text = soup.get_text(separator=' ').strip()
         cleaned_text = cleaner(text)
+        title = soup.title.string.strip() if soup.title and soup.title.string else "No Title"
         
-        page_data[current_link] = cleaned_text
+        page_data[current_link] = {
+            'title': title,
+            'content': cleaned_text
+        }
 
         for link in internal_links:
             if link not in visited_sites and link not in queue:
@@ -87,7 +92,9 @@ def crawler(start_url, max_limit=5):
     
 if __name__ == "__main__":
     url = 'https://webscraper.io/test-sites'
-    page_data = crawler(url)
+    page_data = crawler(url, 1)
+    indexed_data = indexer(page_data)
+    print(indexed_data)
 
     # soup = fetch(url)
     # internal_links, _ = get_links(soup, url)

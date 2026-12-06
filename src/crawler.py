@@ -5,7 +5,8 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
-from indexer import indexer
+# from indexer import indexer
+# from database import save_to_db
 
 
 # Fetch data from one url at a time using requests and lxml
@@ -86,15 +87,16 @@ def crawler(start_url, max_limit=5):
                 queue.append(link)
         
         print(f"\nSites in queus: {len(queue)}\n")
-        time.sleep(1)
+        # time.sleep(1)
         
     return page_data
     
-if __name__ == "__main__":
-    url = 'https://webscraper.io/test-sites'
-    page_data = crawler(url, 1)
-    indexed_data = indexer(page_data)
-    print(indexed_data)
+# if __name__ == "__main__":
+#     url = 'https://webscraper.io/test-sites'
+#     page_data = crawler(url, 50)
+#     indexed_data = indexer(page_data)
+    # print(indexed_data)
+    # save_to_db(page_data, indexed_data)
 
     # soup = fetch(url)
     # internal_links, _ = get_links(soup, url)
